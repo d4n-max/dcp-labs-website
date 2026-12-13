@@ -5,6 +5,7 @@ import type { ComparisonPageData, RoleForgeGuideExample, CareTailSeoPage } from 
 import { comparisonPages, comparisonBySlug, roleForgeGuides, roleForgeGuideBySlug, careTailSeoPages, careTailSeoPageBySlug } from './productSupportContent'
 import {
   ArrowRight,
+  ArrowUpRight,
   Check,
   ChevronRight,
   Filter,
@@ -516,10 +517,10 @@ function AppsPage() {
           <Reveal>
             <div className="max-w-5xl">
               <p className="section-kicker">Apps</p>
-              <h1 className="mt-5 max-w-5xl text-[clamp(3rem,8vw,7.7rem)] font-semibold leading-[0.92] tracking-[-0.04em] text-white">
+              <h1 className="display-xl mt-6 max-w-4xl text-white">
                 Six live products, each built for a specific job.
               </h1>
-              <p className="copy-lg mt-7 max-w-2xl text-brand-muted">
+              <p className="lede mt-6 max-w-2xl">
                 KinBrief helps families coordinate care for an aging parent.
                 ServiceSphere supports small field service businesses. LearnLift
                 AI supports short study sessions. CareTail helps pet owners keep
@@ -530,7 +531,7 @@ function AppsPage() {
           </Reveal>
 
           <Reveal delay={0.06}>
-            <div className="mt-12 flex flex-wrap gap-2">
+            <div className="mt-12 flex flex-wrap gap-2" role="group" aria-label="Filter apps by category">
               {categoryFilters.map((filter) => (
                 <FilterChip
                   key={filter}
@@ -3075,48 +3076,48 @@ function CatalogRow({
     <Reveal delay={index * 0.035}>
       <motion.article
         layout
-        className={`group border-b border-white/10 ${
-          compact ? 'py-6' : 'py-7 md:py-9'
+        className={`studio-card group mb-3.5 ${
+          compact ? 'p-5' : 'p-6 md:p-7'
         }`}
       >
-        <div className="grid gap-5 md:grid-cols-[5rem_1fr_12rem_auto] md:items-center">
-          <span className="font-mono text-sm text-[#81796F]">
+        <div className="grid gap-5 md:grid-cols-[3rem_1fr_11rem_auto] md:items-center">
+          <span className="card-label">
             {String(index + 1).padStart(2, '0')}
           </span>
           <div>
               <div className="flex flex-wrap items-center gap-3">
                 <AppSymbol app={app} small />
-                <h3 className="text-3xl font-semibold tracking-[-0.03em] text-white md:text-5xl">
+                <h3 className="text-2xl font-semibold tracking-[-0.025em] text-white md:text-[1.75rem]">
                   {app.name}
                 </h3>
-                <span className="rounded-full border border-white/12 bg-white/[0.04] px-3 py-1 text-xs font-bold text-[#F5F1EA]">
+                <span className="card-label inline-flex items-center gap-1.5 rounded-md border border-[#1E2026] px-2 py-1 text-[#C9CCD2]">
+                  <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-[#4ADE80]" />
                   {app.status}
                 </span>
               </div>
-            <p className="copy-lg mt-4 max-w-2xl text-brand-muted">
+            <p className="mt-3 max-w-2xl text-[15px] leading-6 text-brand-subtle">
               {app.shortDescription}
             </p>
           </div>
-          <div className="text-sm font-semibold text-brand-soft">
+          <div className="text-sm text-brand-soft">
             <span className="block">{app.category}</span>
-            <span className="mt-1 block text-[#81796F]">{app.platform}</span>
+            <span className="mt-1 block text-brand-subtle">{app.platform}</span>
           </div>
           <div className="flex flex-wrap gap-2 md:justify-end">
             <Link
               to={`/${app.slug}`}
-              className="brand-link-soft inline-flex items-center justify-center gap-2 rounded-full border border-white/12 px-4 py-3 text-sm font-bold hover:border-[#F2ECE2] hover:bg-[#F2ECE2] hover:text-[#111114]"
+              className="button button-secondary"
             >
               View product
-              <ArrowRight size={19} />
             </Link>
             <a
               href={app.storeUrl}
               target="_blank"
               rel="noreferrer"
-              className="inline-flex items-center justify-center gap-2 rounded-full border border-[#F2ECE2] bg-[#F2ECE2] px-4 py-3 text-sm font-bold text-[#111114] transition hover:-translate-y-px"
+              className="button button-primary"
             >
               {app.storeLabel}
-              <ArrowRight size={19} />
+              <ArrowUpRight size={17} aria-hidden="true" />
             </a>
           </div>
         </div>
@@ -3269,10 +3270,10 @@ function FilterChip({
       type="button"
       aria-pressed={active}
       onClick={onClick}
-      className={`focus-ring inline-flex min-h-12 items-center gap-2 rounded-full border px-4 py-2 text-sm font-semibold transition ${
+      className={`focus-ring inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-lg border px-3.5 py-2 text-sm font-medium transition-colors ${
         active
-          ? 'border-[#F2ECE2] bg-[#F2ECE2] text-[#111114]'
-          : 'border-white/12 bg-white/[0.03] text-brand-muted hover:border-white/25 hover:text-white'
+          ? 'border-[#EDEEF0] bg-[#EDEEF0] text-[#08090B]'
+          : 'border-[#1E2026] bg-transparent text-brand-subtle hover:border-[#2C2F37] hover:text-white'
       }`}
     >
       {icon}

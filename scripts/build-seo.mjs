@@ -67,7 +67,7 @@ ${noJsVisible}{visibility:visible!important}
 </style></noscript>`;
 const productPaths = ['/kinbrief','/servicesphere-field-service-app','/learnlift-ai','/caretail','/coinrelic','/roleforge'];
 function assetsFor(route) {
-  const entry = route==='/'||route==='/labs-preview' ? 'src/labs-preview/LabsPreviewPage.tsx' : productPaths.includes(route) ? 'src/ProductPages.tsx' : 'src/PageRoutes.tsx';
+  const entry = route==='/' ? 'src/home/StudioHome.tsx' : route==='/labs-preview' ? 'src/labs-preview/LabsPreviewPage.tsx' : productPaths.includes(route) ? 'src/ProductPages.tsx' : 'src/PageRoutes.tsx';
   const css = new Set(), scripts = new Set(), visited = new Set();
   const visit = key => {if(visited.has(key))return;visited.add(key);const item=manifest[key];if(!item)throw Error('Missing manifest entry '+key);if(item.file.endsWith('.js'))scripts.add(item.file);item.css?.forEach(file=>css.add(file));item.imports?.forEach(visit)};
   visit(entry);
