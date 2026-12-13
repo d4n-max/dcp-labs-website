@@ -8,6 +8,7 @@ import { appLinks } from './data/appLinks'
 import { RouteLoadingStatus, RouteReadyFocus } from './RouteLoading'
 
 const PageRoutes = lazy(() => import('./PageRoutes'))
+const StudioHome = lazy(() => import('./home/StudioHome'))
 const ProductPages = lazy(() => import('./ProductPages'))
 const LabsPreviewPage = lazy(() => import('./labs-preview/LabsPreviewPage'))
 const Analytics = lazy(() =>
@@ -28,16 +29,17 @@ const TEXTSENSE_TERMS_PATH = '/textsense/terms'
 const productPaths = new Set(appLinks.map(app => '/' + app.slug))
 
 export type AppPages = {
-  Home: ComponentType<{ isPreview: boolean }>
+  Home: ComponentType
+  LabsPreview: ComponentType<{ isPreview: boolean }>
   Products: ComponentType
   Standard: ComponentType<{ locationOverride?: string }>
 }
-const lazyPages: AppPages = { Home: LabsPreviewPage, Products: ProductPages, Standard: PageRoutes }
+const lazyPages: AppPages = { Home: StudioHome, LabsPreview: LabsPreviewPage, Products: ProductPages, Standard: PageRoutes }
 
 function App({ pages = lazyPages, initialNotFound = false }: { pages?: AppPages; initialNotFound?: boolean }) {
   // The build supplies the resolved entries; browser routes keep their existing
   // lazy boundaries and loading/footer lifecycle.
-  const { Home, Products, Standard } = pages
+  const { Home, LabsPreview, Products, Standard } = pages
   const location = useLocation()
   const [documentPath] = useState(location.pathname)
   const forceNotFound = initialNotFound && location.pathname === documentPath
@@ -52,30 +54,30 @@ function App({ pages = lazyPages, initialNotFound = false }: { pages?: AppPages;
     normalizedPath === '/labs-preview' && !forceNotFound
   const isProductionHomepage = normalizedPath === '/' && !forceNotFound
 
-  if (isProductionHomepage || isLabsPreview) {
+  // The previous cinematic homepage stays reachable on its private QA route.
+  if (isLabsPreview) {
     return (
       <>
         <main>
           <Suspense fallback={<RouteLoadingStatus />}>
-            <Home isPreview={isLabsPreview} />
+            <LabsPreview isPreview />
             <RouteReadyFocus pathname={location.pathname} onReady={onRouteReady} />
           </Suspense>
         </main>
         <ScrollToTop />
-        {isLabsPreview ? null : <SiteAnalytics />}
       </>
     )
   }
 
   return (
-    <div className="min-h-screen overflow-x-hidden bg-[#08080A] text-[#F5F1EA]">
+    <div className="min-h-screen overflow-x-hidden bg-[#08090B] text-[#EDEEF0]">
       <AmbientBackground />
       <Header isErrorPage={forceNotFound} />
       {/* Keep the footer in the route boundary so it cannot paint above an
           empty main and then shift below the asynchronously loaded page. */}
       <Suspense fallback={<RouteLoadingStatus />}>
         <main>
-          {forceNotFound ? <Standard locationOverride="/404" /> : productPaths.has(normalizedPath) ? <Products /> : <Standard />}
+          {forceNotFound ? <Standard locationOverride="/404" /> : isProductionHomepage ? <Home /> : productPaths.has(normalizedPath) ? <Products /> : <Standard />}
         </main>
         <Footer />
         <RouteReadyFocus pathname={location.pathname} onReady={onRouteReady} />
@@ -160,45 +162,39 @@ function Header({ isErrorPage = false }: { isErrorPage?: boolean }) {
 
   return (
     <header
-      className="fixed left-0 right-0 top-0 z-50 border-b border-white/10 bg-[#08080A]/88 backdrop-blur-xl"
+      className="fixed left-0 right-0 top-0 z-50 border-b border-[#1E2026] bg-[#08090B]/82 backdrop-blur-xl"
       ref={headerRef}
     >
-      <nav className="site-container flex h-[72px] items-center justify-between">
-        <Link to="/" className="flex items-center">
-          <img src={dcpLogo} alt="DCP Labs" className="h-11 w-auto" />
+      <nav className="site-container flex h-16 items-center justify-between" aria-label="Main">
+        <Link to="/" className="flex min-h-11 items-center gap-3" aria-label="DCP Labs home">
+          <img src={dcpLogo} alt="" className="h-9 w-auto" />
         </Link>
-        <div className="hidden items-center gap-7 md:flex">
+        <div className="hidden items-center gap-1 md:flex">
           {navItems.map((item) => (
             isErrorPage ? <Link
               key={item.href}
               to={item.href}
-              className="inline-flex min-h-11 min-w-11 items-center justify-center text-sm font-semibold transition brand-link-muted"
+              className="nav-link"
             >
               {item.label}
             </Link> : <NavLink
               key={item.href}
               to={item.href}
-              className={({ isActive }) =>
-                `inline-flex min-h-11 min-w-11 items-center justify-center text-sm font-semibold transition ${
-                  isActive
-                    ? 'text-white'
-                    : 'brand-link-muted'
-                }`
-              }
+              className="nav-link"
             >
               {item.label}
             </NavLink>
           ))}
         </div>
         <div className="hidden md:block">
-          <ButtonLink to="/apps" compact>
-            Apps
+          <ButtonLink to="/contact" compact>
+            Get in touch
           </ButtonLink>
         </div>
         <button
           type="button"
           onClick={() => setMenuOpen((open) => !open)}
-          className="inline-flex h-11 w-11 items-center justify-center rounded-full border border-white/12 bg-white/[0.03] text-white md:hidden"
+          className="inline-flex h-11 w-11 cursor-pointer items-center justify-center rounded-[10px] border border-[#1E2026] text-white md:hidden"
           aria-label={menuOpen ? 'Close navigation' : 'Open navigation'}
           aria-expanded={menuOpen}
           aria-controls="site-mobile-navigation"
@@ -214,7 +210,7 @@ function Header({ isErrorPage = false }: { isErrorPage?: boolean }) {
             initial={{ height: 0, opacity: 0 }}
             animate={{ height: 'auto', opacity: 1 }}
             exit={{ height: 0, opacity: 0 }}
-            className="overflow-hidden border-t border-white/10 md:hidden"
+            className="overflow-hidden border-t border-[#1E2026] md:hidden"
             data-site-mobile-menu
           >
             <div className="site-container space-y-2 py-4">
@@ -223,7 +219,7 @@ function Header({ isErrorPage = false }: { isErrorPage?: boolean }) {
                   key={item.href}
                   to={item.href}
                   onClick={() => setMenuOpen(false)}
-                  className="block border-b border-white/10 py-3 font-semibold text-white"
+                  className="block border-b border-[#1E2026] py-3 font-medium text-white"
                 >
                   {item.label}
                 </Link>
@@ -238,17 +234,20 @@ function Header({ isErrorPage = false }: { isErrorPage?: boolean }) {
 
 function Footer() {
   return (
-    <footer className="border-t border-white/10 bg-[#050506]">
-      <div className="site-container grid gap-10 py-10 md:grid-cols-[1.2fr_0.8fr_0.8fr]">
+    <footer className="border-t border-[#1E2026]">
+      <div className="site-container grid gap-10 py-14 md:grid-cols-[1.2fr_0.8fr_0.8fr]">
         <div>
-          <img src={dcpLogo} alt="DCP Labs" className="h-12 w-auto" />
-          <p className="mt-6 max-w-md leading-7 text-brand-subtle">
+          <Link to="/" className="inline-flex min-h-11 items-center gap-3" aria-label="DCP Labs home">
+            <img src={dcpLogo} alt="" className="h-10 w-auto" />
+          </Link>
+          <p className="mt-5 max-w-sm text-[15px] leading-6 text-brand-subtle">
             Focused digital products for practical everyday and professional
             use.
           </p>
+          <p className="mt-8 text-sm text-brand-subtle">© {new Date().getFullYear()} DCP Labs</p>
         </div>
         <div>
-          <h3 className="font-semibold text-white">Apps</h3>
+          <h3 className="eyebrow">Apps</h3>
           <div className="mt-4 grid gap-3">
             {appLinks.map((app) => (
               <div key={app.slug} className="grid gap-1">
@@ -271,7 +270,7 @@ function Footer() {
           </div>
         </div>
         <div>
-          <h3 className="font-semibold text-white">DCP Labs</h3>
+          <h3 className="eyebrow">Studio</h3>
           <div className="mt-4 grid gap-2">
             {[
               ['Apps', '/apps'],
@@ -325,9 +324,7 @@ function ButtonLink({
 function AmbientBackground() {
   return (
     <div aria-hidden="true" className="pointer-events-none fixed inset-0 z-0">
-      <div className="absolute inset-0 bg-[#08080A]" />
-      <div className="absolute inset-0 opacity-[0.045] [background-image:linear-gradient(rgba(255,255,255,0.9)_1px,transparent_1px),linear-gradient(90deg,rgba(255,255,255,0.9)_1px,transparent_1px)] [background-size:96px_96px]" />
-      <div className="absolute inset-0 bg-[linear-gradient(90deg,rgba(44,7,88,0.18),transparent_32%,rgba(237,100,166,0.08)_80%,transparent)]" />
+      <div className="absolute inset-0 bg-[#08090B]" />
     </div>
   )
 }

@@ -8,32 +8,37 @@
 
 :root {
   /* DCP Labs umbrella brand tokens. Product pages may layer their own identity colors on top. */
-  --color-brand-bg: #08080a;
-  --color-brand-bg-deep: #050506;
-  --color-brand-ink: #f5f1ea;
+  --color-brand-bg: #08090b;
+  --color-brand-bg-deep: #060709;
+  --color-brand-ink: #edeef0;
   --color-brand-ink-strong: #ffffff;
-  --color-brand-ink-soft: #d6d0c7;
-  --color-brand-ink-muted: #b8b2a8;
-  --color-brand-ink-subtle: #81796f;
-  --color-brand-surface: #101014;
-  --color-brand-surface-hover: #121217;
+  --color-brand-ink-soft: #c9ccd2;
+  --color-brand-ink-muted: #a3a8b0;
+  --color-brand-ink-subtle: #8a8f98;
+  --color-brand-surface: #0e0f12;
+  --color-brand-surface-hover: #131419;
   --color-brand-focus: #f7d377;
   --color-brand-action-ink: #111114;
-  --border-brand-soft: rgb(255 255 255 / 0.1);
+  --border-brand-soft: #1e2026;
+  --border-brand-strong: #2c2f37;
   --border-brand-control: rgb(255 255 255 / 0.12);
   --surface-brand-control: rgb(255 255 255 / 0.03);
-  --surface-brand-card: rgb(16 16 20 / 0.86);
+  --surface-brand-card: #0e0f12;
   --radius-chip: 999px;
-  --radius-card-sm: 0.875rem;
+  --radius-card-sm: 0.625rem;
+  --radius-control: 0.625rem;
   --radius-card-md: 1rem;
-  --radius-card-lg: 1.25rem;
-  --shadow-brand-card: 0 10px 24px rgb(0 0 0 / 0.18);
-  --shadow-brand-panel: 0 16px 40px rgb(0 0 0 / 0.24);
-  --font-weight-strong: 760;
+  --radius-card-lg: 1rem;
+  --shadow-brand-card: none;
+  --shadow-brand-panel: none;
+  --font-weight-strong: 600;
+  --font-mono:
+    ui-monospace, "SFMono-Regular", "JetBrains Mono", Menlo, Consolas, monospace;
   --tracking-display-tight: -0.035em;
+  --tracking-display-xl: -0.045em;
   --tracking-display-hero: -0.04em;
-  color: #f5f1ea;
-  background: #08080a;
+  color: #edeef0;
+  background: #08090b;
   font-synthesis: none;
   text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
@@ -51,7 +56,7 @@ html {
 body {
   min-width: 320px;
   margin: 0;
-  background: #08080a;
+  background: #08090b;
   font-family:
     "Manrope Variable", "Manrope", ui-sans-serif, system-ui, -apple-system,
     BlinkMacSystemFont, "Segoe UI", sans-serif;
@@ -110,12 +115,12 @@ footer {
 }
 
 .site-container {
-  width: min(100% - 40px, 1240px);
+  width: min(100% - 40px, 1120px);
   margin-inline: auto;
 }
 
 .section-pad {
-  padding-block: clamp(7rem, 12vw, 11rem) clamp(5rem, 9vw, 8rem);
+  padding-block: clamp(6.5rem, 10vw, 9rem) clamp(4.5rem, 8vw, 7rem);
 }
 
 .section-kicker {
@@ -127,10 +132,12 @@ footer {
   padding: 0;
   color: var(--color-brand-ink-subtle);
   background: transparent;
-  font-size: 0.8rem;
-  font-weight: 720;
-  line-height: 1.2;
-  letter-spacing: 0;
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  font-weight: 500;
+  line-height: 1.3;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
 }
 
 a.section-kicker {
@@ -142,10 +149,10 @@ a.section-kicker {
   align-items: center;
   justify-content: center;
   gap: 0.55rem;
-  min-height: 2.8rem;
-  border-radius: var(--radius-chip);
-  padding: 0.75rem 1rem;
-  font-size: 0.9rem;
+  min-height: 2.875rem;
+  border-radius: var(--radius-control);
+  padding: 0.75rem 1.25rem;
+  font-size: 0.9375rem;
   font-weight: var(--font-weight-strong);
   line-height: 1;
   text-decoration: none;
@@ -156,12 +163,8 @@ a.section-kicker {
     color 180ms ease;
 }
 
-.button:hover {
-  transform: translateY(-1px);
-}
-
-.button:active {
-  transform: translateY(0);
+.button {
+  cursor: pointer;
 }
 
 .button-primary {
@@ -176,14 +179,14 @@ a.section-kicker {
 }
 
 .button-secondary {
-  background: var(--surface-brand-control);
+  background: transparent;
   color: var(--color-brand-ink);
-  border: 1px solid rgba(245, 241, 234, 0.16);
+  border: 1px solid var(--border-brand-strong);
 }
 
 .button-secondary:hover {
-  border-color: rgba(245, 241, 234, 0.34);
-  background: rgba(255, 255, 255, 0.06);
+  border-color: var(--color-brand-ink-subtle);
+  background: var(--color-brand-surface);
 }
 
 /* Shared brand utilities for repeated DCP shell, catalog, and editorial surfaces. */
@@ -218,16 +221,16 @@ a.section-kicker {
 }
 
 .heading-section {
-  font-size: clamp(2.25rem, 5vw, 3.75rem);
-  font-weight: 650;
+  font-size: clamp(2rem, 4.4vw, 3.25rem);
+  font-weight: 600;
   line-height: 1.04;
   letter-spacing: var(--tracking-display-tight);
   text-wrap: balance;
 }
 
 .heading-card {
-  font-size: clamp(1.5rem, 3vw, 2rem);
-  font-weight: 650;
+  font-size: clamp(1.375rem, 2.6vw, 1.75rem);
+  font-weight: 600;
   line-height: 1.15;
   letter-spacing: -0.025em;
   text-wrap: balance;
@@ -251,6 +254,117 @@ a.section-kicker {
   border-radius: var(--radius-card-lg);
   background: var(--color-brand-surface);
   box-shadow: var(--shadow-brand-panel);
+}
+
+/* Studio system: flat dark surfaces, 1px hairlines, 16px cards, mono eyebrows. */
+@layer components {
+.eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.75rem;
+  color: var(--color-brand-ink-subtle);
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  font-weight: 500;
+  line-height: 1.3;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.eyebrow-rule {
+  display: flex;
+  align-items: center;
+  gap: 0.875rem;
+}
+
+.eyebrow-rule::after {
+  content: "";
+  flex: 1;
+  height: 1px;
+  background: var(--border-brand-soft);
+}
+
+.card-label {
+  color: var(--color-brand-ink-subtle);
+  font-family: var(--font-mono);
+  font-size: 0.6875rem;
+  font-weight: 500;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.display-xl {
+  font-size: clamp(2.75rem, 7vw, 4.5rem);
+  font-weight: 600;
+  line-height: 1.02;
+  letter-spacing: var(--tracking-display-xl);
+  text-wrap: balance;
+}
+
+.lede {
+  color: var(--color-brand-ink-subtle);
+  font-size: clamp(1.0625rem, 1.6vw, 1.25rem);
+  line-height: 1.5;
+  text-wrap: pretty;
+}
+
+.studio-card {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  border: 1px solid var(--border-brand-soft);
+  border-radius: var(--radius-card-md);
+  background: var(--color-brand-surface);
+  color: var(--color-brand-ink);
+  text-decoration: none;
+  transition: border-color 200ms ease, background-color 200ms ease;
+}
+
+a.studio-card {
+  cursor: pointer;
+}
+
+a.studio-card:hover {
+  border-color: var(--border-brand-strong);
+  background: var(--color-brand-surface-hover);
+}
+
+.studio-card-media {
+  position: relative;
+  overflow: hidden;
+  border-bottom: 1px solid var(--border-brand-soft);
+}
+
+.studio-card-media img {
+  transition: transform 400ms cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+a.studio-card:hover .studio-card-media img {
+  transform: translateY(-6px);
+}
+
+.nav-link {
+  display: inline-flex;
+  min-height: 2.25rem;
+  align-items: center;
+  border-radius: 0.5rem;
+  padding: 0 0.75rem;
+  color: var(--color-brand-ink-subtle);
+  font-size: 0.875rem;
+  transition: color 160ms ease, background-color 160ms ease;
+}
+
+.nav-link:hover,
+.nav-link[aria-current="page"] {
+  color: var(--color-brand-ink-strong);
+  background: rgb(255 255 255 / 0.04);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  a.studio-card:hover .studio-card-media img {
+    transform: none;
+  }
+}
 }
 
 /* Product identity tokens. Use these before adding new one-off product colors in page markup. */
