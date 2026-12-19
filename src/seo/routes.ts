@@ -4,7 +4,7 @@ import { careTailSeoPages, comparisonPages, roleForgeGuides } from '../productSu
 
 export const publicRoutes = [
   '/', '/apps', '/blog', '/about', '/contact', '/privacy', '/terms',
-  '/textsense-privacy-policy', '/textsense/terms', '/coinrelic/is-my-coin-rare',
+  '/textsense-privacy-policy', '/textsense/terms', '/textsense/delete-account', '/coinrelic/is-my-coin-rare',
   '/roleforge/guides', '/roleforge/best-ai-resume-tools',
   ...appLinks.map(app => '/' + app.slug),
   ...careTailSeoPages.map(page => '/caretail/' + page.slug),
