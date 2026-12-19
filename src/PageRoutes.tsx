@@ -30,6 +30,7 @@ import { blogCategories, blogPostBySlug, blogPosts } from './data/blogPosts'
 const ServiceSpherePage = lazy(() => import('./ProductPages').then(module => ({ default: module.ServiceSpherePage })))
 const TEXTSENSE_PRIVACY_PATH = '/textsense-privacy-policy'
 const TEXTSENSE_TERMS_PATH = '/textsense/terms'
+const TEXTSENSE_DELETE_ACCOUNT_PATH = '/textsense/delete-account'
 
 function organizationJsonLd() {
   return {
@@ -70,147 +71,388 @@ type TextSenseLegalSection = {
 }
 
 type TextSenseLegalContent = {
-  kind: 'privacy' | 'terms'
+  kind: 'privacy' | 'terms' | 'delete-account'
+  path: string
+  kicker: string
   title: string
   description: string
-  lastUpdated: string
+  lastUpdated?: string
+  intro?: ReactNode
   sections: TextSenseLegalSection[]
+  relatedLinks: { label: string; to: string }[]
 }
+
+const textsensePrivacyIntro: ReactNode = (
+  <p>
+    This policy explains how DCP Labs ("we", "us") handles information when
+    you use TextSense, an Android app (package <code>com.textsense.app</code>)
+    that helps you understand dating and relationship conversations. If you
+    have questions, contact us at{' '}
+    <a href="mailto:hello@dcplabs.app">hello@dcplabs.app</a>.
+  </p>
+)
 
 const textsensePrivacySections: TextSenseLegalSection[] = [
   {
-    heading: 'Developer and Contact',
+    heading: '1. Who is responsible',
+    body: (
+      <p>
+        DCP Labs is the controller of the personal data described in this
+        policy. Contact: <a href="mailto:hello@dcplabs.app">hello@dcplabs.app</a>.
+      </p>
+    ),
+  },
+  {
+    heading: '2. Information we process',
     body: (
       <>
-        TextSense is provided by DCP Labs. You can contact us at{' '}
-        <a href="mailto:hello@dcplabs.app">hello@dcplabs.app</a>. The Android
-        package name for TextSense is <strong>com.textsense.app</strong>.
+        <p>
+          <strong>Account information.</strong> You sign in with Google.
+          Through our authentication provider (Supabase), we receive and store
+          your Google account email address and a unique account identifier.
+          We use them to link your plan and your free analyses to you.
+        </p>
+        <p>
+          <strong>Content you submit for analysis.</strong> This is the chat
+          text you paste, or a screenshot you select and confirm. We use it
+          only to produce the analysis you asked for. TextSense does not save
+          your conversations, your screenshots, the text read from
+          screenshots, or the generated results on our servers or in the app.
+        </p>
+        <p>
+          <strong>Usage and plan information.</strong> We keep, for your
+          account:
+        </p>
+        <ul>
+          <li>how many of your free analyses you have used;</li>
+          <li>
+            technical records of each analysis request (a random request ID,
+            timestamps and status), used to count usage correctly and prevent
+            double charging of free analyses;
+          </li>
+          <li>
+            your Premium status (active or not, product, store, purchase and
+            expiry dates, renewal status), received from RevenueCat.
+          </li>
+        </ul>
+        <p>
+          <strong>Abuse-prevention data.</strong> To limit abuse, we count
+          analysis requests per account and per IP address. These counters are
+          stored only as keyed one-way hashes, never as raw IP addresses or
+          account IDs, and they expire automatically after 1 hour or 24 hours.
+        </p>
+        <p>
+          <strong>Feedback and reports.</strong> If you rate or report a
+          result, we store the rating or report reason, any details you type
+          (up to 1,000 characters), the app version, the AI model version and
+          a result identifier. The generated result is included only if you
+          tick the option to include it. Your original conversation is never
+          included. Reports are not linked to your account.
+        </p>
+        <p>
+          <strong>Analytics.</strong> We use Firebase Analytics to understand
+          how the app is used. It receives limited, privacy-safe events, such
+          as which screens are opened, which options are selected, counts and
+          length ranges. It also receives an app-instance identifier and basic
+          device and app information. It never receives your chat text,
+          screenshots, extracted text, generated replies, names or email
+          addresses.
+        </p>
+        <p>
+          <strong>Purchases.</strong> Google Play processes payments. We never
+          receive your full card details.
+        </p>
       </>
     ),
   },
   {
-    heading: 'Data We Process',
+    heading: '3. How and why we use information (legal bases)',
+    body: (
+      <ul>
+        <li>
+          <strong>To provide the service</strong> (performance of a contract):
+          analyzing the content you submit, managing your account, free
+          analyses and Premium access.
+        </li>
+        <li>
+          <strong>To keep the service safe and fair</strong> (legitimate
+          interests): rate limiting, preventing abuse of free analyses, and
+          reviewing reports of harmful AI output.
+        </li>
+        <li>
+          <strong>To improve the app</strong> (legitimate interests):
+          aggregated analytics.
+        </li>
+        <li>
+          <strong>To meet legal obligations</strong>: for example, keeping
+          billing records where the law requires it.
+        </li>
+      </ul>
+    ),
+  },
+  {
+    heading: '4. AI processing',
     body: (
       <>
-        TextSense may process chat text you paste, chat screenshots you choose
-        to upload, text extracted from screenshots, AI summaries, generated
-        reply suggestions, subscription state, purchase history, privacy-safe
-        app usage events, and local preferences.
+        <p>
+          Your chat text or screenshot is sent over an encrypted connection to
+          our backend and then to <strong>OpenAI</strong> to generate the
+          analysis. OpenAI processes it under its API terms and keeps API
+          inputs and outputs for 30 days, for abuse monitoring, and does not
+          use them to train its models. TextSense does not keep a copy.
+        </p>
+        <p>AI results are suggestions, not facts. Use your own judgment.</p>
       </>
     ),
   },
   {
-    heading: 'How We Use Data',
+    heading: '5. Service providers',
     body: (
       <>
-        We use data to provide the requested TextSense features, including
-        analyzing tone, intent, interest level, possible red flags, and natural
-        reply options. We also use subscription and purchase data to manage
-        Premium access, improve app reliability, understand privacy-safe usage
-        patterns, and provide support.
+        <p>We share information only with the providers we need to run TextSense:</p>
+        <ul>
+          <li><strong>Supabase</strong>: authentication, database and backend functions.</li>
+          <li><strong>OpenAI</strong>: AI analysis.</li>
+          <li><strong>Upstash</strong>: abuse-prevention counters (hashed only).</li>
+          <li><strong>RevenueCat</strong>: subscription management.</li>
+          <li><strong>Google</strong>: Google Sign-In, Google Play Billing and Firebase Analytics.</li>
+        </ul>
+        <p>
+          Some of these providers process data outside the European Economic
+          Area, including in the United States. Where they do, transfers rely
+          on appropriate safeguards such as the European Commission's Standard
+          Contractual Clauses or the EU–US Data Privacy Framework.
+        </p>
+        <p>
+          We do not sell your personal information, and we do not share it for
+          advertising.
+        </p>
       </>
     ),
   },
   {
-    heading: 'Chat Text and Screenshot Handling',
+    heading: '6. How long we keep information',
+    body: (
+      <ul>
+        <li>
+          <strong>Conversations, screenshots and results:</strong> not stored
+          by TextSense. They are processed only while your analysis runs. For
+          OpenAI's retention, see section 4.
+        </li>
+        <li>
+          <strong>Account, usage and Premium records:</strong> for as long as
+          your account exists, until you delete it (see section 7).
+        </li>
+        <li>
+          <strong>Abuse-prevention counters:</strong> they expire
+          automatically after 1 hour or 24 hours.
+        </li>
+        <li><strong>Feedback and reports:</strong> 30 days, then deleted.</li>
+        <li>
+          <strong>Subscription event records</strong> (event ID, type and
+          time, with no link to your account after you delete it): kept as
+          needed to process billing correctly.
+        </li>
+        <li>
+          <strong>Analytics data:</strong> kept according to our Firebase
+          Analytics retention settings.
+        </li>
+      </ul>
+    ),
+  },
+  {
+    heading: '7. Deleting your account',
     body: (
       <>
-        Chats and screenshots are not saved by default and are processed only
-        to provide the requested feature. Screenshots are sent for analysis
-        only after explicit user confirmation. Screenshots are not stored
-        permanently. Screenshot base64, extracted screenshot text, pasted chat
-        text, AI summaries, and generated replies must not be sent to
-        analytics.
+        <p>
+          You can delete your account at any time in{' '}
+          <strong>Settings → Delete account</strong>. This permanently deletes:
+        </p>
+        <ul>
+          <li>your Premium and plan records;</li>
+          <li>your analysis request records and usage history;</li>
+          <li>your RevenueCat customer record.</li>
+        </ul>
+        <p>
+          We keep only the number of free analyses you have used (a number of
+          0 to 3), linked to your sign-in identifier, so that deleting and
+          re-creating an account cannot be used to get more free analyses.
+        </p>
+        <p>
+          <strong>Deleting your account does not cancel a Google Play
+          subscription.</strong> Cancel it first in Google Play → Payments &amp;
+          subscriptions, so that you are not charged again.
+        </p>
+        <p>
+          You can also request deletion by email at{' '}
+          <a href="mailto:hello@dcplabs.app">hello@dcplabs.app</a>, or by
+          following the steps at{' '}
+          <Link to={TEXTSENSE_DELETE_ACCOUNT_PATH}>
+            https://www.dcplabs.app/textsense/delete-account
+          </Link>
+          .
+        </p>
       </>
     ),
   },
   {
-    heading: 'AI Processing',
+    heading: '8. Your rights',
     body: (
       <>
-        TextSense uses AI processing through a backend Supabase Edge Function.
-        AI API keys are kept server-side only and are never included in the
-        Android app. Content submitted for analysis may be transmitted to our
-        backend and AI processing providers so the requested analysis or reply
-        suggestions can be generated.
+        <p>
+          Depending on where you live, including in the EU and UK, you have the
+          right to:
+        </p>
+        <ul>
+          <li>access, correct or delete your personal data;</li>
+          <li>restrict or object to its processing;</li>
+          <li>receive your data in a portable format;</li>
+          <li>withdraw any consent you have given.</li>
+        </ul>
+        <p>
+          To exercise these rights, contact{' '}
+          <a href="mailto:hello@dcplabs.app">hello@dcplabs.app</a>. We may ask
+          you to confirm that the account is yours. You also have the right to
+          complain to your local data protection authority; in Romania, that is
+          the ANSPDCP (
+          <a href="https://www.dataprotection.ro" rel="noopener noreferrer">
+            www.dataprotection.ro
+          </a>
+          ).
+        </p>
       </>
     ),
   },
   {
-    heading: 'Subscriptions and RevenueCat',
+    heading: '9. Security',
+    body: (
+      <p>
+        All data is sent over encrypted connections. API keys stay on our
+        servers. Sign-in tokens on your device are stored encrypted, and app
+        data is excluded from device backups. No system is completely secure,
+        so please do not submit content you do not want analyzed.
+      </p>
+    ),
+  },
+  {
+    heading: '10. Children',
+    body: (
+      <p>
+        TextSense is not intended for anyone under 18. If you believe a person
+        under 18 has used TextSense, contact{' '}
+        <a href="mailto:hello@dcplabs.app">hello@dcplabs.app</a> and we will
+        review and delete their data.
+      </p>
+    ),
+  },
+  {
+    heading: '11. Changes to this policy',
+    body: (
+      <p>
+        We may update this policy when the app or our providers change. We will
+        post the new version here and update the "Last updated" date.
+      </p>
+    ),
+  },
+]
+
+const textsenseDeleteAccountIntro: ReactNode = (
+  <p>
+    TextSense is an Android app by DCP Labs. This page explains how to delete
+    your TextSense account and what happens to your data.
+  </p>
+)
+
+const textsenseDeleteAccountSections: TextSenseLegalSection[] = [
+  {
+    heading: 'Option 1: in the app (fastest)',
     body: (
       <>
-        TextSense uses RevenueCat to help manage subscriptions and the
-        <strong> premium</strong> entitlement. RevenueCat may process purchase
-        identifiers, subscription state, purchase history, product identifiers,
-        and related subscription metadata for products including{' '}
-        <strong>textsense_premium_monthly</strong> and{' '}
-        <strong>textsense_premium_yearly</strong>.
+        <ol>
+          <li>Open <strong>TextSense</strong>.</li>
+          <li>Go to <strong>Settings</strong>.</li>
+          <li>Tap <strong>Delete account</strong> and confirm.</li>
+        </ol>
+        <p>Your account is deleted right away, and you are signed out.</p>
       </>
     ),
   },
   {
-    heading: 'Google Play Billing',
+    heading: 'Option 2: by email',
+    body: (
+      <p>
+        Send an email to{' '}
+        <a href="mailto:hello@dcplabs.app?subject=Delete%20my%20TextSense%20account">
+          hello@dcplabs.app
+        </a>{' '}
+        with the subject <strong>"Delete my TextSense account"</strong>. Send
+        it from the Google account you use to sign in to TextSense. We will
+        confirm that the account is yours and delete it within 30 days.
+      </p>
+    ),
+  },
+  {
+    heading: 'Before you delete: cancel your subscription',
+    body: (
+      <p>
+        Deleting your account <strong>does not cancel a Google Play
+        subscription</strong>. To stop future charges, first open{' '}
+        <strong>
+          Google Play → Profile → Payments &amp; subscriptions → Subscriptions →
+          TextSense → Cancel subscription
+        </strong>
+        .
+      </p>
+    ),
+  },
+  {
+    heading: 'What is deleted',
     body: (
       <>
-        Purchases and subscription billing are handled through Google Play
-        Billing. Google may process payment and account information under
-        Google Play's own terms and privacy practices. DCP Labs does not
-        receive full payment card details from Google Play Billing.
+        <ul>
+          <li>Your Premium and plan records</li>
+          <li>Your analysis request records and usage history</li>
+          <li>
+            Your subscription customer record at our billing provider
+            (RevenueCat)
+          </li>
+        </ul>
+        <p>
+          TextSense never stores your conversations, screenshots or AI results,
+          so there is nothing of that kind to delete.
+        </p>
       </>
     ),
   },
   {
-    heading: 'Firebase Analytics',
+    heading: 'What we keep',
     body: (
-      <>
-        TextSense uses Firebase Analytics with privacy-safe events only. We do
-        not send screenshot base64, extracted screenshot text, pasted chat
-        text, AI summaries, or generated replies to analytics.
-      </>
+      <ul>
+        <li>
+          <strong>The number of free analyses you have used</strong> (a number
+          of 0 to 3), linked to your sign-in identifier. We keep it to prevent
+          abuse of the free tier.
+        </li>
+        <li>
+          <strong>Feedback or reports you submitted about AI results.</strong>{' '}
+          These are not linked to your account and are deleted automatically
+          after 30 days.
+        </li>
+        <li>
+          <strong>Records Google Play keeps about your purchases.</strong>{' '}
+          Google holds these under its own privacy policy.
+        </li>
+      </ul>
     ),
   },
   {
-    heading: 'Data Retention',
+    heading: 'Questions',
     body: (
-      <>
-        Chats and screenshots are not saved by default. Screenshots are not
-        stored permanently. Subscription records, purchase history, app usage
-        events, and local preferences may be retained as needed to provide the
-        app, manage Premium access, maintain records, comply with platform
-        requirements, and support users.
-      </>
-    ),
-  },
-  {
-    heading: 'Data Deletion and Contact',
-    body: (
-      <>
-        To request deletion or ask privacy questions, contact{' '}
-        <a href="mailto:hello@dcplabs.app">hello@dcplabs.app</a>. Some
-        subscription, billing, and platform records may need to be handled
-        through Google Play, RevenueCat, or retained where required for
-        legitimate business, security, or legal reasons.
-      </>
-    ),
-  },
-  {
-    heading: 'Children',
-    body: (
-      <>
-        TextSense is not intended for users under 18. If you believe a person
-        under 18 has provided data to TextSense, contact us so we can review
-        and take appropriate action.
-      </>
-    ),
-  },
-  {
-    heading: 'Changes to This Policy',
-    body: (
-      <>
-        We may update this Privacy Policy from time to time. When we make
-        changes, we will update the "Last updated" date on this page.
-      </>
+      <p>
+        Contact <a href="mailto:hello@dcplabs.app">hello@dcplabs.app</a>. Full
+        details are in our{' '}
+        <Link to={TEXTSENSE_PRIVACY_PATH}>Privacy Policy</Link>.
+      </p>
     ),
   },
 ]
@@ -345,22 +587,43 @@ const textsenseTermsSections: TextSenseLegalSection[] = [
   },
 ]
 
-const textsenseLegalPages: Record<'privacy' | 'terms', TextSenseLegalContent> = {
+const textsenseLegalPages: Record<TextSenseLegalContent['kind'], TextSenseLegalContent> = {
   privacy: {
     kind: 'privacy',
+    path: TEXTSENSE_PRIVACY_PATH,
+    kicker: 'TextSense legal',
     title: 'TextSense Privacy Policy',
     description:
-      'Privacy Policy for TextSense, a privacy-first AI dating and relationship clarity coach from DCP Labs.',
-    lastUpdated: 'June 29, 2026',
+      'How DCP Labs handles your information in TextSense: what we process, AI processing, service providers, retention, account deletion and your rights.',
+    lastUpdated: 'December 19, 2026',
+    intro: textsensePrivacyIntro,
     sections: textsensePrivacySections,
+    relatedLinks: [
+      { label: 'Delete your TextSense account', to: TEXTSENSE_DELETE_ACCOUNT_PATH },
+      { label: 'TextSense Terms of Use', to: TEXTSENSE_TERMS_PATH },
+    ],
   },
   terms: {
     kind: 'terms',
+    path: TEXTSENSE_TERMS_PATH,
+    kicker: 'TextSense legal',
     title: 'TextSense Terms of Use',
     description:
       'Terms of Use for TextSense, including AI-generated suggestions, subscriptions, user responsibility, and limitations.',
     lastUpdated: 'June 29, 2026',
     sections: textsenseTermsSections,
+    relatedLinks: [{ label: 'TextSense Privacy Policy', to: TEXTSENSE_PRIVACY_PATH }],
+  },
+  'delete-account': {
+    kind: 'delete-account',
+    path: TEXTSENSE_DELETE_ACCOUNT_PATH,
+    kicker: 'TextSense account',
+    title: 'Delete your TextSense account',
+    description:
+      'How to delete your TextSense account, in the app or by email, and what happens to your data when you do.',
+    intro: textsenseDeleteAccountIntro,
+    sections: textsenseDeleteAccountSections,
+    relatedLinks: [{ label: 'TextSense Privacy Policy', to: TEXTSENSE_PRIVACY_PATH }],
   },
 }
 
@@ -412,6 +675,10 @@ export default function PageRoutes({ locationOverride }: { locationOverride?: st
       <Route
         path="/textsense/terms"
         element={<TextSenseLegalPage content={textsenseLegalPages.terms} />}
+      />
+      <Route
+        path={TEXTSENSE_DELETE_ACCOUNT_PATH}
+        element={<TextSenseLegalPage content={textsenseLegalPages['delete-account']} />}
       />
       <Route
         path="/privacy"
@@ -2890,39 +3157,41 @@ function LegalPage({
 }
 
 function TextSenseLegalPage({ content }: { content: TextSenseLegalContent }) {
-  const currentPath =
-    content.kind === 'privacy' ? TEXTSENSE_PRIVACY_PATH : TEXTSENSE_TERMS_PATH
-  const alternateLink =
-    content.kind === 'privacy'
-      ? { label: 'TextSense Terms of Use', to: TEXTSENSE_TERMS_PATH }
-      : { label: 'TextSense Privacy Policy', to: TEXTSENSE_PRIVACY_PATH }
+  const bodyClass =
+    'copy-lg text-brand-soft space-y-4 [&_ul]:list-disc [&_ol]:list-decimal [&_ul]:space-y-2 [&_ol]:space-y-2 [&_ul]:pl-6 [&_ol]:pl-6 [&_li::marker]:text-[#F7D377] [&_a]:font-bold [&_a]:text-[#F7D377] [&_a]:no-underline hover:[&_a]:text-[#FFE08A] [&_strong]:font-bold [&_strong]:text-white [&_code]:text-white'
 
   return (
     <PageShell>
       <Meta
         title={`${content.title} | DCP Labs`}
         description={content.description}
-        path={currentPath}
+        path={content.path}
         jsonLd={breadcrumbJsonLd([
           { name: 'DCP Labs', path: '/' },
           { name: 'TextSense', path: TEXTSENSE_PRIVACY_PATH },
-          { name: content.title, path: currentPath },
+          { name: content.title, path: content.path },
         ])}
       />
       <section className="section-pad">
         <div className="site-container max-w-4xl">
           <Reveal>
-            <p className="section-kicker">TextSense legal</p>
+            <p className="section-kicker">{content.kicker}</p>
             <h1 className="mt-5 text-[clamp(3rem,7vw,6rem)] font-semibold leading-[0.95] tracking-[-0.04em] text-white">
               {content.title}
             </h1>
             <div className="mt-8 grid gap-3 border-y border-white/10 py-6 text-sm font-semibold text-brand-muted md:grid-cols-2">
-              <span>Last updated: {content.lastUpdated}</span>
+              {content.lastUpdated && <span>Last updated: {content.lastUpdated}</span>}
               <span>Developer: DCP Labs</span>
               <span>Contact: hello@dcplabs.app</span>
               <span>Android package: com.textsense.app</span>
             </div>
           </Reveal>
+
+          {content.intro && (
+            <Reveal>
+              <div className={`mt-10 ${bodyClass}`}>{content.intro}</div>
+            </Reveal>
+          )}
 
           <div className="mt-10 space-y-10">
             {content.sections.map((section, index) => (
@@ -2931,9 +3200,7 @@ function TextSenseLegalPage({ content }: { content: TextSenseLegalContent }) {
                   <h2 className="text-2xl font-semibold tracking-[-0.02em] text-white md:text-3xl">
                     {section.heading}
                   </h2>
-                  <div className="copy-lg mt-4 text-brand-soft [&_a]:font-bold [&_a]:text-[#F7D377] [&_a]:no-underline hover:[&_a]:text-[#FFE08A] [&_strong]:font-bold [&_strong]:text-white">
-                    <p>{section.body}</p>
-                  </div>
+                  <div className={`mt-4 ${bodyClass}`}>{section.body}</div>
                 </section>
               </Reveal>
             ))}
@@ -2941,9 +3208,11 @@ function TextSenseLegalPage({ content }: { content: TextSenseLegalContent }) {
 
           <Reveal>
             <div className="mt-12 flex flex-wrap gap-3 border-t border-white/10 pt-8">
-              <ButtonLink to={alternateLink.to} variant="secondary">
-                {alternateLink.label}
-              </ButtonLink>
+              {content.relatedLinks.map(link => (
+                <ButtonLink key={link.to} to={link.to} variant="secondary">
+                  {link.label}
+                </ButtonLink>
+              ))}
               <ButtonLink to="/contact" variant="secondary">
                 Contact DCP Labs
               </ButtonLink>
